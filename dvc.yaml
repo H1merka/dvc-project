@@ -1,37 +1,39 @@
 stages:
-  prepare_dataset:
-    cmd: python src/stages/prepare_dataset.py
+  clean_data:
+    cmd: python src/stages/clean_data.py src/config.yaml
     deps:
-    - src/stages/prepare_dataset.py
+    - src/stages/clean_data.py
     - src/config.yaml
+    - data/vehicles.csv
     outs:
-    - ./data/final.csv
-  data_split:
-    cmd: python src/stages/data_splite.py
+    - data/cleaned_vehicles.csv
+  
+  feature_engineering:
+    cmd: python src/stages/generate_features.py src/config.yaml
     deps:
-    - src/stages/data_splite.py
+    - src/stages/generate_features.py
     - src/config.yaml
-    - ./data/final.csv
+    - data/cleaned_vehicles.csv
     outs:
-    - ./data/test_cars.csv
-    - ./data/train_cars.csv
-  train:
-    cmd: python src/stages/train.py
+    - data/train_vehicles.csv
+    - data/test_vehicles.csv
+
+  train_model:
+    cmd: python src/stages/train.py src/config.yaml
     deps:
-    - src/config.yaml
     - src/stages/train.py
-    - ./data/test_cars.csv
-    - ./data/train_cars.csv
-    outs:
-    - ./models/cars.joblib
-    - ./models/power.joblib
-  test_model:
-    cmd: python src/stages/test_model.py
-    deps:
     - src/config.yaml
-    - src/stages/test_model.py
-metrics:
-- dvclive/metrics.json
-plots:
-- dvclive/plots/metrics:
-    x: step
+    - data/train_vehicles.csv
+    outs:
+    - models/catboost_model.joblib
+
+  evaluate_model:
+    cmd: python src/stages/evaluate.py src/config.yaml
+    deps:
+    - src/stages/evaluate.py
+    - src/config.yaml
+    - data/test_vehicles.csv
+    - models/catboost_model.joblib
+    metrics:
+    - dvclive/metrics.json:
+        cache: false

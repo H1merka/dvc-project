@@ -1,89 +1,90 @@
 schema: '2.0'
 stages:
-  prepare_dataset:
-    cmd: python src/stages/prepare_dataset.py
+  clean_data:
+    cmd: python src/stages/clean_data.py src/config.yaml
     deps:
+    - path: data/vehicles.csv
+      hash: md5
+      md5: d5382169357b33030231a2015ffd0860
+      size: 1447955215
     - path: src/config.yaml
       hash: md5
-      md5: 0bcc9702277779e67d13a3e5d229eab3
-      size: 485
-    - path: src/stages/prepare_dataset.py
+      md5: 3739223db8e6a534764d4d75ae06ffa2
+      size: 436
+    - path: src/stages/clean_data.py
       hash: md5
-      md5: d97090c1e17bc47091f8178b7ef34cfd
-      size: 3206
+      md5: 6f3566ccc2099893458c7587b300eacd
+      size: 1353
     outs:
-    - path: ./data/final.csv
+    - path: data/cleaned_vehicles.csv
       hash: md5
-      md5: 7852d6b8bd9357d63aece48a66904ce6
-      size: 3058352
-  data_split:
-    cmd: python src/stages/data_splite.py
+      md5: 843652d1276e2b387d0df5cb0aeb8ace
+      size: 57469971
+  feature_engineering:
+    cmd: python src/stages/generate_features.py src/config.yaml
     deps:
-    - path: ./data/final.csv
+    - path: data/cleaned_vehicles.csv
       hash: md5
-      md5: 7852d6b8bd9357d63aece48a66904ce6
-      size: 3058352
+      md5: 843652d1276e2b387d0df5cb0aeb8ace
+      size: 57469971
     - path: src/config.yaml
       hash: md5
-      md5: 0bcc9702277779e67d13a3e5d229eab3
-      size: 485
-    - path: src/stages/data_splite.py
+      md5: 3739223db8e6a534764d4d75ae06ffa2
+      size: 436
+    - path: src/stages/generate_features.py
       hash: md5
-      md5: bd60e1d6be4fa9f50b617db37d784651
-      size: 957
+      md5: 0a78f8a561e01e6f054fc05a22429ef5
+      size: 1862
     outs:
-    - path: ./data/test_cars.csv
+    - path: data/test_vehicles.csv
       hash: md5
-      md5: a3b974fbfc1d291ef9d78968a4c15d3b
-      size: 610812
-    - path: ./data/train_cars.csv
+      md5: c05707900b9224bd1b031438ebfa5219
+      size: 18761642
+    - path: data/train_vehicles.csv
       hash: md5
-      md5: c8d9b433cae7e655ed1ed97ee985c9fb
-      size: 2443357
-  train:
-    cmd: python src/stages/train.py
+      md5: 32b57c6b74bf0e603bcb50ffbcb0ef2b
+      size: 43784499
+  train_model:
+    cmd: python src/stages/train.py src/config.yaml
     deps:
-    - path: ./data/test_cars.csv
+    - path: data/train_vehicles.csv
       hash: md5
-      md5: a3b974fbfc1d291ef9d78968a4c15d3b
-      size: 610812
-    - path: ./data/train_cars.csv
-      hash: md5
-      md5: c8d9b433cae7e655ed1ed97ee985c9fb
-      size: 2443357
+      md5: 32b57c6b74bf0e603bcb50ffbcb0ef2b
+      size: 43784499
     - path: src/config.yaml
       hash: md5
-      md5: 0bcc9702277779e67d13a3e5d229eab3
-      size: 485
+      md5: 3739223db8e6a534764d4d75ae06ffa2
+      size: 436
     - path: src/stages/train.py
       hash: md5
-      md5: f0523a1d60fcdfcd30e1a083a7ab1b99
-      size: 350
+      md5: 6735a858980c29b2f015c8d204f9537a
+      size: 1272
     outs:
-    - path: ./models/cars.joblib
+    - path: models/catboost_model.joblib
       hash: md5
-      md5: ba57e86411df5d0ec60be8b326620edf
-      size: 1793956533
-    - path: ./models/power.joblib
-      hash: md5
-      md5: da5a0a97917b93d874bffdbc62acb108
-      size: 662
-  test_model:
-    cmd: python src/stages/test_model.py
+      md5: bdd6273bbdfa58c634fbae65c558e13e
+      size: 1999649
+  evaluate_model:
+    cmd: python src/stages/evaluate.py src/config.yaml
     deps:
-    - path: ./models/cars.joblib
+    - path: data/test_vehicles.csv
       hash: md5
-      md5: ba57e86411df5d0ec60be8b326620edf
-      size: 1793956533
-    - path: ./models/power.joblib
+      md5: c05707900b9224bd1b031438ebfa5219
+      size: 18761642
+    - path: models/catboost_model.joblib
       hash: md5
-      md5: da5a0a97917b93d874bffdbc62acb108
-      size: 662
+      md5: bdd6273bbdfa58c634fbae65c558e13e
+      size: 1999649
     - path: src/config.yaml
       hash: md5
-      md5: 0bcc9702277779e67d13a3e5d229eab3
-      size: 485
-    - path: src/stages/test_model.py
+      md5: 3739223db8e6a534764d4d75ae06ffa2
+      size: 436
+    - path: src/stages/evaluate.py
       hash: md5
-      md5: 0a4ed31f0bc1c59c0f3a507d9e09fbed
-      size: 964
+      md5: 1616d2420a8727a13b0385b6cdc33b44
+      size: 1427
+    outs:
+    - path: dvclive/metrics.json
+      hash: md5
+      md5: 605c64e2ec0507f141d08978447ad58e
+      size: 97

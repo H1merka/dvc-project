@@ -1,0 +1,28 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+
+# DVC and Data (tracked by DVC, not Git)
+/data/*.csv
+/models/*.joblib
+
+# Ignore dvclive temporary files if any (we only track metrics.json)
+dvclive/*
+!dvclive/metrics.json
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Local DVC Remote Storage
+local_dvc_storage/
+
+# Mypy cache
+.mypy_cache/
+
+# Catboost logs
+catboost_info/

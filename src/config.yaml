@@ -1,20 +1,17 @@
-data_load:
-  dataset_csv: "data/cars.csv"
-featurize:
-  features_path: "data/final.csv"
-data_split:
-  test_size: 0.3
-  trainset_path: "data/train_cars.csv"
-  testset_path: "data/test_cars.csv"
+data:
+  raw_dataset_path: "data/vehicles.csv"
+  cleaned_dataset_path: "data/cleaned_vehicles.csv"
+  trainset_path: "data/train_vehicles.csv"
+  testset_path: "data/test_vehicles.csv"
 train:
-  cv: 4
-  model_type: "tree"
-  alpha: [0.0001, 0.001, 0.01, 0.05, 0.5]
-  n_estimators: [800]
-  model_path: "models/cars.joblib"
-  power_path: "models/power.joblib"
-test:
-  model_path: "models/cars.joblib"
-  power_path: "models/power.joblib"
-  testset_path: "data/test_cars.csv"
-  
+  test_size: 0.3
+  random_state: 42
+  catboost_params:
+    iterations: 100
+    learning_rate: 0.1
+    depth: 6
+    loss_function: "RMSE"
+    verbose: 20
+  model_path: "models/catboost_model.joblib"
+evaluate:
+  metrics_path: "dvclive/metrics.json"
